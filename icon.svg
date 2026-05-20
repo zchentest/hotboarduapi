@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1035"/>
+      <stop offset="100%" style="stop-color:#0d0a1a"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff2d55"/>
+      <stop offset="40%" style="stop-color:#ff6b35"/>
+      <stop offset="70%" style="stop-color:#ffb347"/>
+      <stop offset="100%" style="stop-color:#ffe066"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b35;stop-opacity:.3"/>
+      <stop offset="100%" style="stop-color:#ff2d55;stop-opacity:0"/>
+    </linearGradient>
+  </defs>
+  <!-- Background rounded rect -->
+  <rect x="32" y="32" width="448" height="448" rx="96" ry="96" fill="url(#bg)"/>
+  <!-- Glow behind flame -->
+  <ellipse cx="256" cy="280" rx="140" ry="100" fill="url(#glow)" filter="url(#blur)"/>
+  <defs>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+  </defs>
+  <!-- Flame shape -->
+  <path d="M256 96 
+           C256 96, 200 180, 176 240 
+           C152 300, 160 360, 200 384 
+           C240 408, 272 408, 312 384 
+           C352 360, 360 300, 336 240 
+           C312 180, 256 96, 256 96Z" 
+        fill="url(#flame)"/>
+  <!-- Inner highlight -->
+  <path d="M256 140 
+           C256 140, 220 200, 204 244 
+           C188 288, 194 332, 220 350 
+           C246 368, 266 368, 292 350 
+           C318 332, 324 288, 308 244 
+           C292 200, 256 140, 256 140Z" 
+        fill="rgba(255,255,255,.15)"/>
+  <!-- Small spark/star -->
+  <circle cx="220" cy="130" r="6" fill="#ffe066" opacity=".6"/>
+  <circle cx="300" cy="150" r="4" fill="#ffb347" opacity=".5"/>
+  <circle cx="190" cy="170" r="3" fill="#ffe066" opacity=".4"/>
+</svg>

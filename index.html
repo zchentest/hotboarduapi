@@ -2,312 +2,388 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>全网热榜 · 多平台热搜聚合</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
-/* ===== Light Theme (default) ===== */
-:root{
-  --bg:#f4f5f9;
-  --surface:#ffffff;
-  --surface-hover:#f0f1f6;
-  --border:rgba(0,0,0,.08);
-  --border-glow:rgba(60,70,180,.15);
-  --text:#1a1a2e;
-  --text2:#5a5f7a;
-  --text3:#9699b4;
-  --card-shadow:0 2px 12px rgba(0,0,0,.06);
-  --card-shadow-hover:0 4px 24px rgba(0,0,0,.1);
-  --header-bg:rgba(255,255,255,.8);
-  --c-weibo:#ff2d55;
-  --c-kuaishou:#ff6b00;
-  --c-douyin:#00b894;
-  --radius:12px;
-  --radius-sm:8px;
-  --font-base:17px;
-}
-html{font-size:var(--font-base)}
+html{font-size:16px}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6;
-  transition:background .4s,color .4s;
+  background:#0b0c18;color:#e8ecff;min-height:100vh;overflow-x:hidden;line-height:1.6;
 }
 
-/* ===== Dark Theme ===== */
-[data-theme=dark]{
-  --bg:#090a12;
-  --surface:rgba(20,22,40,.65);
-  --surface-hover:rgba(30,33,55,.8);
-  --border:rgba(120,130,220,.15);
-  --border-glow:rgba(120,130,220,.3);
-  --text:#e8ecff;
-  --text2:#888dbb;
-  --text3:#5a5f8a;
-  --card-shadow:0 8px 40px rgba(0,0,0,.5);
-  --card-shadow-hover:0 8px 48px rgba(0,0,0,.6);
-  --header-bg:rgba(9,10,18,.75);
+/* ── Ambient Light Orbs ── */
+body::before,body::after{
+  content:'';position:fixed;pointer-events:none;z-index:0;
+  width:70vw;height:70vw;border-radius:50%;filter:blur(120px);
+  opacity:.25;
+}
+body::before{
+  top:-20%;left:-10%;
+  background:radial-gradient(circle,rgba(100,50,220,.35),transparent 70%);
+}
+body::after{
+  bottom:-20%;right:-10%;
+  background:radial-gradient(circle,rgba(200,40,80,.3),transparent 70%);
 }
 
-/* ===== Particle Canvas ===== */
-#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5;display:none}
-[data-theme=dark] #particles{display:block}
+/* ── Light Theme Override ── */
+[data-theme=light] body{
+  background:#f0f2f8;color:#1a1a2e;
+}
+[data-theme=light] body::before{
+  background:radial-gradient(circle,rgba(100,50,220,.04),transparent 70%);
+  opacity:.4;
+}
+[data-theme=light] body::after{
+  background:radial-gradient(circle,rgba(200,40,80,.03),transparent 70%);
+  opacity:.4;
+}
 
-/* ===== Header ===== */
-.header{
-  position:sticky;top:0;z-index:100;
-  background:var(--header-bg);backdrop-filter:blur(20px) saturate(1.4);
-  -webkit-backdrop-filter:blur(20px) saturate(1.4);
-  border-bottom:1px solid var(--border);transition:background .4s;
-}
-.header-inner{
-  max-width:1100px;margin:0 auto;
-  padding:16px 24px 8px;
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
-}
-.header h1{
-  font-size:1.25rem;font-weight:700;color:var(--text);letter-spacing:1px;transition:color .4s;
-}
-.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.header-actions .time{font-size:.65rem;color:var(--text3);font-variant-numeric:tabular-nums}
+/* ── App Layout ── */
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
 
-/* ===== Theme Toggle ===== */
-.theme-toggle{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:20px;padding:3px;cursor:pointer;transition:.3s;
-  display:flex;align-items:center;width:52px;height:26px;position:relative;
+/* ── Sidebar ── */
+.sidebar{
+  width:200px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:20px 10px 20px 18px;z-index:10;
+  border-right:1px solid rgba(255,255,255,.06);
+  background:rgba(11,12,24,.6);backdrop-filter:blur(30px);
 }
-.theme-toggle .knob{
-  width:20px;height:20px;border-radius:50%;background:var(--text);transition:.3s;
-  position:absolute;left:3px;top:3px;
+[data-theme=light] .sidebar{
+  background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.08);
 }
-[data-theme=dark] .theme-toggle .knob{left:29px}
-.theme-toggle .icon{font-size:.7rem;line-height:20px;width:20px;text-align:center;position:relative;z-index:1;}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:10px}
+[data-theme=light] .sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15)}
 
-/* ===== Buttons ===== */
-.btn{
-  background:var(--surface);border:1px solid var(--border);color:var(--text);
-  padding:5px 16px;border-radius:18px;font-size:.65rem;cursor:pointer;transition:.3s;
-  display:flex;align-items:center;gap:5px;font-weight:500;font-family:inherit;
+.logo{
+  font-size:.9rem;font-weight:700;letter-spacing:1px;
+  padding:0 8px 14px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:8px;
 }
-.btn:hover{background:var(--surface-hover);border-color:var(--border-glow);}
-.btn:active{transform:scale(.97)}
-.btn-spin svg{animation:spin .8s linear infinite}
+[data-theme=light] .logo{border-color:rgba(0,0,0,.08)}
+
+.group-label{
+  font-size:.55rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;
+  color:rgba(255,255,255,.25);padding:14px 8px 5px;
+}
+[data-theme=light] .group-label{color:rgba(0,0,0,.4);font-weight:700}
+
+/* ── Platform Items ── */
+.plat-item{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 10px;margin-bottom:2px;border-radius:10px;
+  background:transparent;border:none;color:rgba(255,255,255,.5);
+  font-size:.72rem;font-weight:500;cursor:pointer;transition:all .25s;
+  font-family:inherit;text-align:left;
+}
+.plat-item:hover{color:#fff;background:rgba(255,255,255,.06);}
+.plat-item.active{
+  color:#fff;background:rgba(255,255,255,.1);
+  box-shadow:inset 2px 0 0 var(--p-color);
+}
+[data-theme=light] .plat-item{color:rgba(0,0,0,.6);}
+[data-theme=light] .plat-item:hover{color:#000;background:rgba(0,0,0,.07);}
+[data-theme=light] .plat-item.active{color:#000;background:rgba(0,0,0,.1);}
+
+.plat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.plat-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── Main Content ── */
+.main{flex:1;min-width:0;padding:24px 28px 40px;position:relative;z-index:1;}
+
+/* ── Content Header ── */
+.content-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  margin-bottom:20px;
+}
+.content-header .info{display:flex;align-items:center;gap:12px;}
+.content-header h2{font-size:1.2rem;font-weight:700;}
+.content-header .time{font-size:.6rem;color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums;}
+[data-theme=light] .content-header .time{color:rgba(0,0,0,.4);}
+.header-actions{display:flex;align-items:center;gap:8px;}
+
+.theme-btn,.refresh-btn{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:5px 12px;font-size:.6rem;font-weight:500;
+  color:rgba(255,255,255,.6);cursor:pointer;transition:all .25s;
+  display:flex;align-items:center;gap:5px;font-family:inherit;
+}
+.theme-btn:hover,.refresh-btn:hover{background:rgba(255,255,255,.12);color:#fff;}
+[data-theme=light] .theme-btn,[data-theme=light] .refresh-btn{
+  background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.08);color:rgba(0,0,0,.65);
+}
+[data-theme=light] .theme-btn:hover,[data-theme=light] .refresh-btn:hover{
+  background:rgba(0,0,0,.1);color:#000;
+}
+.refresh-btn.spin svg{animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .cors-badge{
-  font-size:.5rem;padding:2px 7px;border-radius:6px;font-weight:600;
-  background:rgba(255,180,0,.12);color:#b8860b;border:1px solid rgba(255,180,0,.2);white-space:nowrap;
+  font-size:.5rem;padding:2px 7px;border-radius:6px;
+  background:rgba(255,180,0,.12);color:#ffb800;border:1px solid rgba(255,180,0,.2);
 }
-.cors-badge.ok{background:rgba(0,180,150,.12);color:#00897b;border-color:rgba(0,180,150,.2);}
-[data-theme=dark] .cors-badge{background:rgba(255,180,0,.15);color:#ffb800;border-color:rgba(255,180,0,.25);}
-[data-theme=dark] .cors-badge.ok{background:rgba(0,212,170,.15);color:#00d4aa;border-color:rgba(0,212,170,.25);}
+.cors-badge.ok{background:rgba(0,212,170,.12);color:#00d4aa;border-color:rgba(0,212,170,.2);}
+[data-theme=light] .cors-badge{background:rgba(255,180,0,.08);color:#b8860b;border-color:rgba(255,180,0,.15);}
+[data-theme=light] .cors-badge.ok{background:rgba(0,180,150,.08);color:#00897b;border-color:rgba(0,180,150,.15);}
 
-/* ===== Group Tabs ===== */
-.group-bar{
-  max-width:1100px;margin:0 auto;
-  padding:0 24px;display:flex;gap:0;
-  border-bottom:1px solid var(--border);position:relative;
-}
-.g-tab{
-  flex:1;padding:7px 8px;font-size:.7rem;font-weight:600;
-  cursor:pointer;transition:.3s;text-align:center;
-  background:transparent;border:none;color:var(--text3);
-  position:relative;font-family:inherit;letter-spacing:.5px;
-}
-.g-tab:hover{color:var(--text);}
-.g-tab::after{
-  content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
-  width:0;height:2px;border-radius:2px;transition:.35s;
-  background:var(--text);
-}
-.g-tab.active{color:var(--text);}
-.g-tab.active::after{width:50%;}
-
-/* ===== Platform Tabs ===== */
-.platform-bar{
-  max-width:1100px;margin:0 auto;
-  padding:2px 24px 0;display:flex;gap:2px;overflow-x:auto;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;
-  min-height:34px;align-items:stretch;
-}
-.platform-bar::-webkit-scrollbar{display:none}
-.p-tab{
-  flex-shrink:0;padding:6px 12px;font-size:.7rem;font-weight:500;
-  cursor:pointer;transition:.3s;white-space:nowrap;
-  background:transparent;border:none;color:var(--text3);
-  position:relative;border-radius:6px 6px 0 0;font-family:inherit;
-}
-.p-tab:hover{color:var(--text);background:rgba(0,0,0,.03);}
-[data-theme=dark] .p-tab:hover{background:rgba(255,255,255,.03);}
-.p-tab.active{color:var(--text);background:var(--surface);font-weight:600;}
-.p-tab .glow{
-  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-  width:0;height:2px;border-radius:2px;transition:.35s;
-  box-shadow:0 0 10px var(--glow-color);
-}
-.p-tab.active .glow{width:50%;}
-.p-tab .dot{
-  display:inline-block;width:6px;height:6px;border-radius:50%;
-  margin-right:5px;vertical-align:middle;transition:.3s;
+/* ── Bento Grid ── */
+.bento-grid{
+  display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:14px;
+  margin-bottom:16px;
 }
 
-/* ===== Container ===== */
-.container{max-width:1100px;margin:0 auto;padding:12px 24px 40px;position:relative;z-index:1;}
-.panel{display:none}
-.panel.active{display:block}
-
-/* ===== Cards ===== */
-.card{
-  display:flex;align-items:flex-start;gap:14px;
-  padding:13px 16px;margin-bottom:7px;
-  background:var(--surface);border-radius:var(--radius-sm);
-  border:1px solid var(--border);cursor:pointer;transition:.25s;text-decoration:none;color:inherit;
-  box-shadow:var(--card-shadow);
+/* ── Glass Card Base ── */
+.glass{
+  background:rgba(255,255,255,.04);backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.08);border-radius:18px;
+  padding:18px 20px;transition:all .35s;
+  position:relative;overflow:hidden;
 }
-.card:hover{
-  background:var(--surface-hover);border-color:var(--border-glow);
-  box-shadow:var(--card-shadow-hover);transform:translateY(-1px);
+.glass::before{
+  content:'';position:absolute;inset:0;border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.03),transparent 50%);
+  pointer-events:none;
 }
-.card:active{transform:scale(.99)}
-.card .rank{
-  flex-shrink:0;width:32px;text-align:center;
-  font-size:.95rem;font-weight:700;line-height:32px;color:var(--text3);
+.glass:hover{
+  transform:translateY(-3px);
+  border-color:rgba(255,255,255,.18);
+  box-shadow:0 12px 48px rgba(0,0,0,.5),0 0 30px rgba(120,130,255,.06);
 }
-.card .rank.top1{color:var(--c-weibo);}
-.card .rank.top2{color:var(--c-kuaishou);}
-.card .rank.top3{color:var(--c-douyin);}
-.card .body{flex:1;min-width:0;}
-.card .body .title{
-  font-size:.88rem;font-weight:600;line-height:1.5;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+[data-theme=light] .glass{
+  background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.08);
 }
-.card .body .desc{
-  font-size:.65rem;color:var(--text2);margin-top:4px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;
+[data-theme=light] .glass::before{
+  background:linear-gradient(135deg,rgba(255,255,255,.7),transparent 50%);
 }
-.card .body .meta{
-  display:flex;align-items:center;gap:12px;margin-top:6px;font-size:.65rem;color:var(--text3);
-}
-.card .body .meta .hot{font-weight:600;color:var(--text);}
-.card .badge-new{
-  background:linear-gradient(135deg,var(--c-weibo),#ff6b6b);color:#fff;
-  font-size:.5rem;padding:1px 7px;border-radius:6px;font-weight:700;
+[data-theme=light] .glass:hover{
+  background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.15);
+  box-shadow:0 8px 32px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04);
 }
 
-/* ===== Music Card ===== */
-.card-music{gap:10px;}
-.card-music .cover-wrap{
-  flex-shrink:0;width:48px;height:48px;border-radius:6px;overflow:hidden;
-  position:relative;box-shadow:0 0 12px rgba(0,0,0,.15);
+/* ── Featured Card (#1) ── */
+.item-1{
+  grid-column:1;grid-row:1/3;
+  padding:24px 24px 22px;
+  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.1);
 }
-.card-music .cover-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
-.card-music .cover-wrap .play-icon{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.25);opacity:0;transition:.3s;
+.item-1:hover{
+  border-color:rgba(255,255,255,.22);
+  box-shadow:0 16px 56px rgba(0,0,0,.5),0 0 40px rgba(120,130,255,.08);
 }
-.card-music:hover .cover-wrap .play-icon{opacity:1;}
-.card-music .body .title{font-weight:700;}
-.card-music .body .artist{font-size:.68rem;color:var(--text2);margin-top:1px;}
-.card-music .body .meta .duration{color:var(--text3);}
-.card-music .body .meta .rank-change{font-size:.55rem;}
-.card-music .body .meta .rank-change.up{color:#00b894;}
-.card-music .body .meta .rank-change.down{color:var(--c-weibo);}
-.card-music .body .meta .rank-change.new{color:#0077ff;}
+.item-1 .rank-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#ff6b35,#ff2d8a);
+  padding:2px 12px;border-radius:20px;font-size:.6rem;font-weight:700;color:#fff;
+  margin-bottom:12px;letter-spacing:.5px;
+}
+.item-1 .title{
+  font-size:1.05rem;font-weight:700;line-height:1.5;margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.item-1 .desc{
+  font-size:.7rem;color:rgba(255,255,255,.45);line-height:1.7;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+[data-theme=light] .item-1{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.78));}
+[data-theme=light] .item-1 .desc{color:rgba(0,0,0,.55);}
 
-/* ===== Status ===== */
+/* ── Medium Cards (#2-#5) ── */
+.item-2{grid-column:2;grid-row:1;}
+.item-3{grid-column:3;grid-row:1;}
+.item-4{grid-column:2;grid-row:2;}
+.item-5{grid-column:3;grid-row:2;}
+
+.med-card{padding:16px 18px;display:flex;flex-direction:column;cursor:pointer;text-decoration:none;color:inherit;}
+.med-card .rank-num{
+  font-size:.6rem;font-weight:700;color:rgba(255,255,255,.2);margin-bottom:4px;
+}
+[data-theme=light] .med-card .rank-num{color:rgba(0,0,0,.35);}
+.med-card .title{
+  font-size:.78rem;font-weight:600;line-height:1.5;flex:1;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.med-card .foot{
+  display:flex;align-items:center;justify-content:space-between;margin-top:8px;
+}
+
+/* ── Heat Label ── */
+.heat{
+  font-size:.58rem;font-weight:700;padding:1px 10px;border-radius:20px;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.5);
+  white-space:nowrap;flex-shrink:0;
+}
+.heat.top3{
+  background:linear-gradient(135deg,#ff6b35,#ff2d8a);
+  color:#fff;box-shadow:0 0 20px rgba(255,43,138,.15);
+}
+.heat.top10{
+  background:rgba(255,107,53,.15);color:#ff8a55;
+}
+[data-theme=light] .heat{background:rgba(0,0,0,.45);color:#fff;}
+[data-theme=light] .heat.top3{background:#c62828;color:#fff;}
+[data-theme=light] .heat.top10{background:#bf360c;color:#fff;}
+
+[data-theme=light] .rc.up{background:rgba(0,212,170,.18);}
+[data-theme=light] .rc.down{background:rgba(255,90,122,.18);}
+[data-theme=light] .rc.new{background:rgba(90,138,255,.18);}
+
+/* ── Grid items 6-9 (auto flow) ── */
+.item-auto{padding:14px 16px;cursor:pointer;text-decoration:none;color:inherit;}
+.item-auto .title{
+  font-size:.7rem;font-weight:500;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px;
+}
+.item-auto .foot{display:flex;align-items:center;justify-content:space-between;}
+.item-auto .rank-num{
+  font-size:.55rem;font-weight:600;color:rgba(255,255,255,.15);
+}
+[data-theme=light] .item-auto .rank-num{color:rgba(0,0,0,.3);}
+
+/* ── Rank Change Indicator ── */
+.rc{font-size:.5rem;font-weight:600;padding:1px 6px;border-radius:4px;}
+.rc.up{color:#00d4aa;background:rgba(0,212,170,.12);}
+.rc.down{color:#ff5a7a;background:rgba(255,90,122,.12);}
+.rc.new{color:#5a8aff;background:rgba(90,138,255,.12);}
+
+.music-artist{font-size:.65rem;color:rgba(255,255,255,.4);}
+.music-duration{font-size:.55rem;color:rgba(255,255,255,.2);}
+.music-artist-sm{font-size:.55rem;color:rgba(255,255,255,.3);}
+[data-theme=light] .music-artist{color:rgba(0,0,0,.5);}
+[data-theme=light] .music-duration{color:rgba(0,0,0,.35);}
+[data-theme=light] .music-artist-sm{color:rgba(0,0,0,.45);}
+
+/* ── Compact Section (#10+) ── */
+.compact-section{
+  background:rgba(255,255,255,.03);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.06);border-radius:16px;
+  padding:4px 0;
+}
+[data-theme=light] .compact-section{
+  background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.07);
+}
+.compact-item{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 18px;transition:background .2s;cursor:pointer;text-decoration:none;color:inherit;
+}
+.compact-item:hover{background:rgba(255,255,255,.04);}
+[data-theme=light] .compact-item:hover{background:rgba(0,0,0,.05);}
+.compact-item .rnk{
+  width:22px;font-size:.6rem;font-weight:600;color:rgba(255,255,255,.2);flex-shrink:0;text-align:right;
+}
+[data-theme=light] .compact-item .rnk{color:rgba(0,0,0,.35);}
+.compact-item .ttl{
+  flex:1;font-size:.65rem;font-weight:400;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.compact-item .ht{
+  font-size:.55rem;font-weight:600;color:rgba(255,255,255,.3);flex-shrink:0;
+}
+[data-theme=light] .compact-item .ht{color:rgba(0,0,0,.4);}
+
+/* ── Status ── */
 .loading,.error,.empty{
-  text-align:center;padding:70px 20px;color:var(--text3);font-size:.85rem;
+  text-align:center;padding:80px 20px;color:rgba(255,255,255,.25);font-size:.8rem;
 }
 .loading .spinner{
-  width:36px;height:36px;border:3px solid var(--border);
-  border-top-color:var(--text);border-radius:50%;
-  animation:spin .8s linear infinite;margin:0 auto 16px;
+  width:32px;height:32px;border:2px solid rgba(255,255,255,.08);
+  border-top-color:rgba(255,255,255,.4);border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 14px;
 }
-.error{color:var(--c-weibo);}
+[data-theme=light] .loading .spinner{border-color:rgba(0,0,0,.08);border-top-color:rgba(0,0,0,.4);}
+.error{color:#ff5a7a;}
 
-/* ===== Footer & Toast ===== */
+/* ── Footer ── */
 .footer{
-  text-align:center;padding:20px;font-size:.55rem;color:var(--text3);
-  border-top:1px solid var(--border);position:relative;z-index:1;transition:border .4s;
+  text-align:center;padding:20px 0 0;font-size:.5rem;color:rgba(255,255,255,.2);
+  margin-top:8px;
 }
-.footer a{color:var(--text3);text-decoration:none;transition:.3s;}
-.footer a:hover{color:var(--text);}
+.footer a{color:rgba(255,255,255,.2);text-decoration:none;}
+.footer a:hover{color:rgba(255,255,255,.4);}
+[data-theme=light] .footer{color:rgba(0,0,0,.35);}
+[data-theme=light] .footer a{color:rgba(0,0,0,.35);}
+[data-theme=light] .footer a:hover{color:rgba(0,0,0,.55);}
+
 .toast{
-  position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(16px);
-  background:var(--surface);backdrop-filter:blur(16px);
-  border:1px solid var(--border-glow);
-  padding:10px 24px;border-radius:12px;font-size:.68rem;color:var(--text);
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(12px);
+  background:rgba(20,22,40,.85);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);
+  padding:8px 22px;border-radius:12px;font-size:.65rem;color:#e8ecff;
   opacity:0;transition:all .35s;pointer-events:none;z-index:999;
-  box-shadow:0 6px 30px rgba(0,0,0,.15);white-space:nowrap;
+  white-space:nowrap;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+[data-theme=light] .toast{background:rgba(255,255,255,.92);color:#1a1a2e;border-color:rgba(0,0,0,.1);}
 
-/* ===== Responsive ===== */
-@media(max-width:768px){
-  :root{--font-base:15px}
-  .header-inner{padding:12px 14px 6px}
-  .header h1{font-size:1.05rem}
-  .group-bar{padding:0 14px}
-  .g-tab{font-size:.65rem;padding:6px 4px}
-  .platform-bar{padding:2px 14px 0}
-  .p-tab{padding:5px 9px;font-size:.65rem}
-  .p-tab .dot{width:5px;height:5px;margin-right:3px}
-  .container{padding:10px 14px 30px}
-  .card{padding:11px 13px;gap:10px}
-  .card .rank{width:26px;font-size:.85rem;line-height:26px}
-  .card .body .title{font-size:.82rem}
-  .card-music .cover-wrap{width:40px;height:40px}
-  .cors-badge{display:none}
-  .theme-toggle{width:44px;height:22px}
-  .theme-toggle .knob{width:16px;height:16px}
-  [data-theme=dark] .theme-toggle .knob{left:25px}
-  .theme-toggle .icon{font-size:.6rem;width:16px}
+/* ── Responsive ── */
+@media(max-width:1024px){
+  .sidebar{width:160px;padding:16px 8px 16px 14px;}
+  .main{padding:20px 18px 30px;}
 }
-@media(max-width:400px){
-  .g-tab{font-size:.58rem;padding:5px 2px}
-  .p-tab{padding:4px 7px;font-size:.6rem}
-  .btn{font-size:.58rem;padding:4px 10px}
+@media(max-width:820px){
+  .app{flex-direction:column;}
+  .sidebar{
+    width:100%;height:auto;position:sticky;top:0;
+    display:flex;gap:4px;padding:10px 14px;overflow-x:auto;
+    border-right:none;border-bottom:1px solid rgba(255,255,255,.06);
+    align-items:center;
+  }
+  .sidebar::-webkit-scrollbar{display:none}
+  .logo{display:none}
+  .group-label{display:none}
+  .plat-item{
+    flex-shrink:0;padding:6px 12px;margin:0;font-size:.65rem;border-radius:20px;
+  }
+  .plat-item.active{box-shadow:none;background:rgba(255,255,255,.12);}
+  .plat-dot{width:5px;height:5px;}
+  .bento-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .item-1{grid-column:1/-1;grid-row:auto;}
+  .item-2,.item-3,.item-4,.item-5{grid-column:auto;grid-row:auto;}
+}
+@media(max-width:540px){
+  .bento-grid{grid-template-columns:1fr;gap:10px;}
+  .main{padding:14px 12px 24px;}
+  .content-header h2{font-size:1rem;}
+  .item-1 .title{font-size:.9rem;}
 }
 </style>
 </head>
 <body>
 
-<canvas id="particles"></canvas>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
 
-<header class="header">
-  <div class="header-inner">
-    <h1>🌐 全网热榜</h1>
-    <div class="header-actions">
-      <span class="time" id="updateTime">--</span>
-      <span class="cors-badge" id="corsBadge">代理</span>
-      <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="切换主题">
-        <span class="icon">☀</span>
-        <span class="knob"></span>
-        <span class="icon">☾</span>
+  <main class="main">
+    <div class="content-header">
+      <div class="info">
+        <h2 id="platformTitle">微博热搜</h2>
+        <span class="time" id="updateTime">--</span>
       </div>
-      <button class="btn" id="btnRefresh" onclick="refresh()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="23 4 23 10 17 10"/>
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-        </svg>
-        刷新
-      </button>
+      <div class="header-actions">
+        <span class="cors-badge" id="corsBadge">代理</span>
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+          <span id="themeIcon">☀</span> 主题
+        </button>
+        <button class="refresh-btn" id="refreshBtn" onclick="refresh()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          刷新
+        </button>
+      </div>
     </div>
-  </div>
-
-  <nav class="group-bar" id="groupBar"></nav>
-
-  <nav class="platform-bar" id="platformBar"></nav>
-</header>
-
-<div class="container" id="container"></div>
+    <div id="content"></div>
+    <footer class="footer">
+      数据来源 <a href="https://uapis.cn" target="_blank" rel="noopener">UApi</a> &nbsp;·&nbsp; Made with <a href="https://qoder.com" target="_blank" rel="noopener">Qoder</a>
+    </footer>
+  </main>
+</div>
 
 <div class="toast" id="toast"></div>
-
-<footer class="footer">
-  <p>数据来源 <a href="https://uapis.cn" target="_blank" rel="noopener">UApi</a> &nbsp;·&nbsp; Made with <a href="https://qoder.com" target="_blank" rel="noopener">Qoder</a></p>
-</footer>
 
 <script>
 // ===== CONFIG =====
@@ -321,9 +397,7 @@ const GROUPS = [
   { id:'community', label:'兴趣圈子'  },
   { id:'music-game',label:'音乐游戏'  },
 ];
-
 const PLATFORMS = [
-  // ── 社交热榜 ──
   { id:'weibo',         label:'微博',     color:'#ff2d55', music:false, group:'social'    },
   { id:'zhihu',         label:'知乎',     color:'#0077ff', music:false, group:'social'    },
   { id:'zhihu-daily',   label:'知乎日报', color:'#1e90ff', music:false, group:'social'    },
@@ -331,7 +405,6 @@ const PLATFORMS = [
   { id:'kuaishou',      label:'快手',     color:'#ff6b00', music:false, group:'social'    },
   { id:'bilibili',      label:'B站',      color:'#fb7299', music:false, group:'social'    },
   { id:'tieba',         label:'贴吧',     color:'#4a90d9', music:false, group:'social'    },
-  // ── 新闻资讯 ──
   { id:'baidu',         label:'百度',     color:'#4466ee', music:false, group:'news'      },
   { id:'toutiao',       label:'头条',     color:'#e62d2d', music:false, group:'news'      },
   { id:'thepaper',      label:'澎湃',     color:'#c0392b', music:false, group:'news'      },
@@ -341,7 +414,6 @@ const PLATFORMS = [
   { id:'ifanr',         label:'爱范儿',   color:'#2ecc71', music:false, group:'news'      },
   { id:'36kr',          label:'36氪',     color:'#00b894', music:false, group:'news'      },
   { id:'ceic-earthquake',label:'地震速报',color:'#f39c12', music:false, group:'news'      },
-  // ── 科技社区 ──
   { id:'ithome',        label:'IT之家',   color:'#2d8cf0', music:false, group:'tech'      },
   { id:'sspai',         label:'少数派',   color:'#9b59b6', music:false, group:'tech'      },
   { id:'guokr',         label:'果壳',     color:'#27ae60', music:false, group:'tech'      },
@@ -353,201 +425,215 @@ const PLATFORMS = [
   { id:'hellogithub',   label:'HelloGitHub',color:'#8e44ad',music:false, group:'tech'      },
   { id:'juejin',        label:'掘金',     color:'#0077ff', music:false, group:'tech'      },
   { id:'coolapk',       label:'酷安',     color:'#16a085', music:false, group:'tech'      },
-  // ── 兴趣圈子 ──
   { id:'hupu',          label:'虎扑',     color:'#d94a4a', music:false, group:'community' },
   { id:'nga',           label:'NGA',      color:'#e74c3c', music:false, group:'community' },
   { id:'douban-movie',  label:'豆瓣电影', color:'#00b894', music:false, group:'community' },
   { id:'douban-group',  label:'豆瓣小组', color:'#27ae60', music:false, group:'community' },
   { id:'smzdm',         label:'值得买',   color:'#e67e22', music:false, group:'community' },
-  // ── 音乐游戏 ──
   { id:'netease-music', label:'网易云',   color:'#e62d2d', music:true,  group:'music-game'},
   { id:'qq-music',      label:'QQ音乐',   color:'#00b894', music:true,  group:'music-game'},
   { id:'genshin',       label:'原神',     color:'#f39c12', music:false, group:'music-game'},
   { id:'starrail',      label:'星穹铁道', color:'#9b59b6', music:false, group:'music-game'},
 ];
 
-const GROUP_MAP = {};
-PLATFORMS.forEach(p => {
-  if(!GROUP_MAP[p.group]) GROUP_MAP[p.group] = [];
-  GROUP_MAP[p.group].push(p);
-});
-
-let currentGroup = GROUPS[0].id;
-let currentTab = GROUP_MAP[currentGroup][0].id;
+let currentPlatform = 'weibo';
 let loading = false;
 let usingProxy = false;
-let lastTabInGroup = {};
 
 // ===== DOM =====
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
-const groupBar = $('#groupBar');
-const platformBar = $('#platformBar');
-const container = $('#container');
+const sidebar = $('#sidebar');
+const content = $('#content');
+const platformTitle = $('#platformTitle');
 const updateTime = $('#updateTime');
 const toastEl = $('#toast');
-const btnRefresh = $('#btnRefresh');
+const refreshBtn = $('#refreshBtn');
 const corsBadge = $('#corsBadge');
-const canvas = $('#particles');
-const ctx = canvas.getContext('2d');
+const themeBtn = $('#themeBtn');
+const themeIcon = $('#themeIcon');
 
 // ===== THEME =====
 function toggleTheme(){
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
   document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
   localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  themeIcon.textContent = isDark ? '☾' : '☀';
 }
 function loadTheme(){
-  const saved = localStorage.getItem('theme') || 'light';
+  const saved = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
+  themeIcon.textContent = saved === 'light' ? '☾' : '☀';
 }
-
-// ===== PARTICLES =====
-let particles = [], animId = null;
-function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-window.addEventListener('resize', resizeCanvas);
-class Particle{
-  constructor(){this.reset()}
-  reset(){
-    this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
-    this.r = Math.random() * 1.5 + .3;
-    this.speedX = (Math.random() - .5) * .12; this.speedY = (Math.random() - .5) * .12;
-    this.opacity = Math.random() * .4 + .08; this.pulse = Math.random() * Math.PI * 2;
-  }
-  update(){ this.x += this.speedX; this.y += this.speedY; this.pulse += .01; if(this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset(); }
-  draw(){ const o = this.opacity * (.7 + .3 * Math.sin(this.pulse)); ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(180,190,255,${o})`; ctx.fill(); }
-}
-function initParticles(){ particles = Array.from({length: Math.max(Math.floor((canvas.width * canvas.height) / 14000), 30)}, () => new Particle()); }
-function drawParticles(){ ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); animId = requestAnimationFrame(drawParticles); }
-resizeCanvas(); initParticles(); drawParticles();
 
 // ===== TOAST =====
 let toastTimer = null;
 function showToast(msg){
   toastEl.textContent = msg; toastEl.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
 }
 
 // ===== FORMAT =====
-function formatHot(val){
+function fmtHot(val){
   if(!val && val !== 0) return '';
   const s = String(val);
   if(/[万热度热歌]/.test(s) || /万$/.test(s)) return s.replace(/^热度:/,'');
   const n = parseFloat(s);
   if(isNaN(n)) return s;
-  if(n >= 100000000) return (n/100000000).toFixed(1) + '亿';
-  if(n >= 10000) return (n/10000).toFixed(1) + '万';
+  if(n >= 100000000) return (n/100000000).toFixed(1)+'亿';
+  if(n >= 10000) return (n/10000).toFixed(1)+'万';
   return n.toLocaleString();
 }
-function rankChangeText(lastRank){
-  if(lastRank === undefined || lastRank === null || lastRank === 0) return '<span class="rank-change new">新进</span>';
-  const diff = 1 - lastRank;
-  if(diff > 0) return `<span class="rank-change up">↑${diff}</span>`;
-  if(diff < 0) return `<span class="rank-change down">↓${Math.abs(diff)}</span>`;
-  return `<span class="rank-change" style="color:var(--text3)">-</span>`;
+function rankChange(v){
+  if(v===undefined||v===null||v===0) return '<span class="rc new">新进</span>';
+  const d = 1 - v;
+  if(d>0) return `<span class="rc up">↑${d}</span>`;
+  if(d<0) return `<span class="rc down">↓${Math.abs(d)}</span>`;
+  return '';
 }
 
-// ===== RENDER =====
-function renderCard(item, platform){
-  const isMusic = platform.music;
-  const idx = item.index;
-  let rankClass = 'rank';
-  if(idx === 1) rankClass += ' top1'; else if(idx === 2) rankClass += ' top2'; else if(idx === 3) rankClass += ' top3';
-  if(isMusic){
-    const cover = item.cover || ''; const artist = item.extra?.artist_names || ''; const duration = item.extra?.duration_text || ''; const lastRank = item.extra?.last_rank;
-    return `<a class="card card-music" href="${item.url||'#'}" target="_blank" rel="noopener"><div class="${rankClass}">${idx}</div>${cover?`<div class="cover-wrap"><img src="${cover}" alt="" loading="lazy"><div class="play-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div></div>`:''}<div class="body"><div class="title">${item.title}</div>${artist?`<div class="artist">${artist}</div>`:''}<div class="meta">${duration?`<span class="duration">◷ ${duration}</span>`:''}${lastRank!==undefined?rankChangeText(lastRank):''}</div></div></a>`;
-  }
-  const desc = item.extra?.desc || ''; const hot = formatHot(item.hot_value); const isNew = item.extra?.label === '新';
-  return `<a class="card" href="${item.url||'#'}" target="_blank" rel="noopener"><div class="${rankClass}">${idx}</div><div class="body"><div class="title">${item.title}</div>${desc?`<div class="desc">${desc}</div>`:''}<div class="meta">${hot?`<span class="hot">${hot}</span>`:''}${isNew?'<span class="badge-new">新</span>':''}</div></div></a>`;
+// ===== SIDEBAR =====
+function renderSidebar(){
+  let html = '<div class="logo">🌐 全网热榜</div>';
+  GROUPS.forEach(g => {
+    html += `<div class="group-label">${g.label}</div>`;
+    PLATFORMS.filter(p => p.group === g.id).forEach(p => {
+      html += `<button class="plat-item ${p.id===currentPlatform?'active':''}" style="--p-color:${p.color}" onclick="switchPlatform('${p.id}')"><span class="plat-dot" style="background:${p.color}"></span><span class="plat-label">${p.label}</span></button>`;
+    });
+  });
+  sidebar.innerHTML = html;
 }
-function renderPlatform(data, platform){
-  if(!data || !data.list || data.list.length === 0) return '<div class="empty">暂无数据</div>';
-  return data.list.slice(0, 50).map(item => renderCard(item, platform)).join('');
+
+// ===== BENTO RENDER =====
+function renderBento(data, platform){
+  const items = data?.list || [];
+  if(items.length === 0) return '<div class="empty">暂无数据</div>';
+  const isMusic = platform.music;
+  let html = '<div class="bento-grid">';
+  const top9 = items.slice(0, 9);
+  top9.forEach((item, i) => {
+    const rank = i + 1;
+    const hot = fmtHot(item.hot_value);
+    const heatClass = rank <= 3 ? 'top3' : rank <= 10 ? 'top10' : '';
+    const desc = item.extra?.desc || '';
+    const lastRank = item.extra?.last_rank;
+    const rcHtml = rankChange(lastRank);
+
+    if(rank === 1){
+      let body = `<div class="item-1 glass" onclick="window.open('${item.url||'#'}','_blank')" style="cursor:pointer">
+        <div class="rank-badge">#1 最热</div>
+        <div class="title">${item.title}</div>`;
+      if(isMusic && item.cover){
+        body += `<div style="display:flex;align-items:center;gap:12px;margin:8px 0">
+          <img src="${item.cover}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;box-shadow:0 2px 16px rgba(0,0,0,.4)">
+          <div><div class="music-artist">${item.extra?.artist_names||''}</div>
+          <div class="music-duration">${item.extra?.duration_text||''}</div></div>
+        </div>`;
+      }
+      body += desc ? `<div class="desc">${desc}</div>` : '';
+      body += `<div style="margin-top:10px;display:flex;align-items:center;gap:10px"><span class="heat ${heatClass}">${hot||'🔥'}</span>${rcHtml}</div></div>`;
+      html += body;
+    }
+    else if(rank <= 5){
+      html += `<a class="item-${rank} med-card glass" href="${item.url||'#'}" target="_blank" rel="noopener">
+        <div class="rank-num">#${rank}</div>`;
+      if(isMusic && item.cover){
+        html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <img src="${item.cover}" alt="" style="width:30px;height:30px;border-radius:6px;object-fit:cover">
+          <div><div class="title" style="font-size:.72rem">${item.title}</div>
+          <div class="music-artist-sm">${item.extra?.artist_names||''}</div></div>
+        </div>`;
+      } else {
+        html += `<div class="title">${item.title}</div>`;
+      }
+      html += `<div class="foot"><span class="heat ${heatClass}">${hot||'#'}</span>${rcHtml}</div></a>`;
+    }
+    else {
+      html += `<a class="item-auto glass" href="${item.url||'#'}" target="_blank" rel="noopener">
+        <div class="rank-num">#${rank}</div>`;
+      if(isMusic && item.cover){
+        html += `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+          <img src="${item.cover}" alt="" style="width:26px;height:26px;border-radius:5px;object-fit:cover">
+          <div class="title" style="margin:0">${item.title}</div>
+        </div>`;
+      } else {
+        html += `<div class="title">${item.title}</div>`;
+      }
+      html += `<div class="foot"><span class="heat ${heatClass}">${hot||''}</span>${rcHtml}</div></a>`;
+    }
+  });
+  html += '</div>';
+
+  const rest = items.slice(9, 40);
+  if(rest.length > 0){
+    html += '<div class="compact-section">';
+    rest.forEach(item => {
+      const rank = item.index;
+      const hot = fmtHot(item.hot_value);
+      html += `<a class="compact-item" href="${item.url||'#'}" target="_blank" rel="noopener">
+        <span class="rnk">${rank}</span>
+        <span class="ttl"><span style="color:${platform.color}">●</span> ${item.title}</span>
+        <span class="ht">${hot||''}</span>
+      </a>`;
+    });
+    html += '</div>';
+  }
+  return html;
 }
 
 // ===== FETCH =====
 async function fetchWithProxy(url, useProxy){
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 16000);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 16000);
   try{
     const target = useProxy ? CORS_PROXY + encodeURIComponent(url) : url;
-    const res = await fetch(target, { signal: controller.signal });
-    clearTimeout(timer);
+    const res = await fetch(target, { signal: ctrl.signal });
+    clearTimeout(t);
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     return useProxy ? JSON.parse(await res.text()) : await res.json();
-  } catch(e){ clearTimeout(timer); throw e; }
+  } catch(e){ clearTimeout(t); throw e; }
 }
 async function fetchPlatform(id){
-  const panel = document.querySelector(`.panel[data-panel="${id}"]`);
-  if(!panel || loading) return;
+  if(loading) return;
   loading = true;
-  panel.dataset.loaded = '1';
-  panel.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载中...</p></div>';
+  content.innerHTML = '<div class="loading"><div class="spinner"></div><p>加载中...</p></div>';
   const platform = PLATFORMS.find(p => p.id === id);
   let data = null, usedProxy = false;
   try { data = await fetchWithProxy(`${API_BASE}?type=${id}`, false); }
-  catch(e1){ try { data = await fetchWithProxy(`${API_BASE}?type=${id}`, true); usedProxy = true; } catch(e2){ panel.innerHTML = `<div class="error">加载失败<br><span style="font-size:.65rem;margin-top:6px;display:block">${e2.message}</span></div>`; panel.dataset.loaded = ''; loading = false; return; } }
-  if(data && data.code){ panel.innerHTML = `<div class="error">${data.message||'请求异常'}</div>`; panel.dataset.loaded = ''; loading = false; return; }
+  catch(e1){ try { data = await fetchWithProxy(`${API_BASE}?type=${id}`, true); usedProxy = true; } catch(e2){ content.innerHTML = `<div class="error">加载失败<br><span style="font-size:.6rem;margin-top:6px;display:block">${e2.message}</span></div>`; loading = false; return; } }
+  if(data && data.code){ content.innerHTML = `<div class="error">${data.message||'请求异常'}</div>`; loading = false; return; }
   usingProxy = usedProxy;
   corsBadge.textContent = usedProxy ? '代理' : '直连';
   corsBadge.className = 'cors-badge' + (usedProxy ? '' : ' ok');
-  panel.innerHTML = renderPlatform(data, platform);
+  content.innerHTML = renderBento(data, platform);
   if(data.update_time) updateTime.textContent = data.update_time;
   showToast(usedProxy ? '通过代理连接' : '数据已更新');
   loading = false;
 }
 
-// ===== GROUP SWITCH =====
-function renderPlatformTabs(){
-  const platforms = GROUP_MAP[currentGroup];
-  platformBar.innerHTML = platforms.map(p =>
-    `<button class="p-tab ${p.id===currentTab?'active':''}" data-tab="${p.id}" onclick="switchTab('${p.id}')" style="--glow-color:${p.color}"><span class="dot" style="background:${p.color}"></span>${p.label}<span class="glow" style="background:${p.color}"></span></button>`
-  ).join('');
-}
-
-function switchGroup(id){
-  if(id === currentGroup) return;
-  currentGroup = id;
-  $$('.g-tab').forEach(t => t.classList.toggle('active', t.dataset.group === id));
-  const targetId = lastTabInGroup[id] || GROUP_MAP[id][0].id;
-  currentTab = targetId;
-  renderPlatformTabs();
-  $$('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === targetId));
-  const panel = document.querySelector(`.panel[data-panel="${targetId}"]`);
-  if(panel && !panel.dataset.loaded) fetchPlatform(targetId);
-}
-
-// ===== TAB SWITCH =====
-function switchTab(id){
-  currentTab = id;
-  lastTabInGroup[currentGroup] = id;
-  $$('.p-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
-  $$('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === id));
-  const panel = document.querySelector(`.panel[data-panel="${id}"]`);
-  if(panel && !panel.dataset.loaded) fetchPlatform(id);
+// ===== NAVIGATION =====
+function switchPlatform(id){
+  if(id === currentPlatform) return;
+  currentPlatform = id;
+  renderSidebar();
+  const p = PLATFORMS.find(p => p.id === id);
+  platformTitle.textContent = p.label;
+  fetchPlatform(id);
 }
 function refresh(){
-  btnRefresh.classList.add('btn-spin');
-  const panel = document.querySelector(`.panel[data-panel="${currentTab}"]`);
-  if(panel){ panel.dataset.loaded = ''; fetchPlatform(currentTab); }
-  setTimeout(() => btnRefresh.classList.remove('btn-spin'), 900);
+  refreshBtn.classList.add('spin');
+  fetchPlatform(currentPlatform);
+  setTimeout(() => refreshBtn.classList.remove('spin'), 800);
 }
 
 // ===== INIT =====
 function init(){
   loadTheme();
-  groupBar.innerHTML = GROUPS.map(g =>
-    `<button class="g-tab ${g.id===currentGroup?'active':''}" data-group="${g.id}" onclick="switchGroup('${g.id}')">${g.label}</button>`
-  ).join('');
-  renderPlatformTabs();
-  container.innerHTML = PLATFORMS.map(p =>
-    `<div class="panel ${p.id===currentTab?'active':''}" data-panel="${p.id}"></div>`
-  ).join('');
-  fetchPlatform(currentTab);
-  setInterval(() => {
-    const panel = document.querySelector(`.panel[data-panel="${currentTab}"]`);
-    if(panel){ panel.dataset.loaded = ''; fetchPlatform(currentTab); }
-  }, 300000);
+  renderSidebar();
+  const p = PLATFORMS.find(p => p.id === currentPlatform);
+  platformTitle.textContent = p.label;
+  fetchPlatform(currentPlatform);
+  setInterval(() => { fetchPlatform(currentPlatform); }, 300000);
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
